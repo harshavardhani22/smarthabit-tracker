@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Smart Habit Tracker Pro</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            background: white;
+            width: 95%;
+            max-width: 900px;
+            margin-top: 40px;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+        }
+
+        h1 {
+            text-align: center;
+        }
+
+        .input-box {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        input {
+            padding: 12px;
+            width: 60%;
+            border-radius: 10px;
+            border: 1px solid #ccc;
+            font-size: 16px;
+        }
+
+        button {
+            padding: 10px 16px;
+            border: none;
+            background: #667eea;
+            color: white;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #5563d6;
+        }
+
+        ul {
+            list-style: none;
+            padding: 0;
+            margin-top: 25px;
+        }
+
+        li {
+            background: #f4f6f9;
+            margin: 12px 0;
+            padding: 12px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .completed {
+            text-decoration: line-through;
+            background: #d4edda;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 25px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .card {
+            flex: 1;
+            min-width: 150px;
+            background: #667eea;
+            color: white;
+            padding: 18px;
+            border-radius: 15px;
+            text-align: center;
+        }
+
+        .chart-container {
+            margin-top: 30px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>Smart Habit Tracker Pro</h1>
+
+    <div class="input-box">
+        <input type="text" id="taskInput" placeholder="Enter a task or habit">
+        <button onclick="addTask()">Add</button>
+    </div>
+
+    <ul id="taskList"></ul>
+
+    <div class="stats">
+        <div class="card">
+            <h3>Total Tasks</h3>
+            <p id="totalTasks">0</p>
+        </div>
+
+        <div class="card">
+            <h3>Completed</h3>
+            <p id="completedTasks">0</p>
+        </div>
+
+        <div class="card">
+            <h3>Productivity Score</h3>
+            <p id="score">0</p>
+        </div>
+    </div>
+
+    <div class="chart-container">
+        <canvas id="progressChart"></canvas>
+    </div>
+
+</div>
+
+<script>
+    let total = 0;
+    let completed = 0;
+
+    const ctx = document.getElementById('progressChart').getContext('2d');
+
+    let chart = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Completed', 'Remaining'],
+            datasets: [{
+                data: [0, 100],
+                backgroundColor: ['#28a745', '#e0e0e0']
+            }]
+        }
+    });
+
+    function addTask() {
+        const input = document.getElementById("taskInput");
+        const taskName = input.value.trim();
+
+        if (!taskName) return;
+
+        const li = document.createElement("li");
+
+        li.innerHTML = `
+            <span>${taskName}</span>
+            <div>
+                <button onclick="toggleComplete(this)">Done</button>
+                <button onclick="deleteTask(this)">Delete</button>
+            </div>
+        `;
+
+        document.getElementById("taskList").appendChild(li);
+
+        total++;
+        updateStats();
+        input.value = "";
+    }
+
+    function toggleComplete(button) {
+        const li = button.closest("li");
+
+        if (!li.classList.contains("completed")) {
+            li.classList.add("completed");
+            completed++;
+        } else {
+            li.classList.remove("completed");
+            completed--;
+        }
+
+        updateStats();
+    }
+
+    function deleteTask(button) {
+        const li = button.closest("li");
+
+        if (li.classList.contains("completed")) {
+            completed--;
+        }
+
+        total--;
+        li.remove();
+        updateStats();
+    }
+
+    function updateStats() {
+        document.getElementById("totalTasks").textContent = total;
+        document.getElementById("completedTasks").textContent = completed;
+
+        let score = total === 0 ? 0 :
+            ((completed / total) * 100).toFixed(1);
+
+        document.getElementById("score").textContent = score + "%";
+
+        chart.data.datasets[0].data = [completed, total - completed];
+        chart.update();
+    }
+</script>
+
+</body>
+</html>
